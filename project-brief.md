@@ -66,10 +66,15 @@ Godot project in this workspace; Web Release is deployed to https://github.com/f
 - Final screen compares demonstrated outcomes across the two concepts, without claiming measured learning gain absent pre/post evidence.
 - Web build runs from local HTTP serving with no missing assets.
 
-## Open questions`r`n`r`n- What exact grade band, language(s), and curriculum standard should be targeted?`r`n- What do target-age learners find confusing, and what measured learning changes occur?`r`n- Human acceptance of the deployed Web build remains open.
+## Open questions
+
+- What exact grade band, language(s), and curriculum standard should be targeted?
+- What do target-age learners find confusing, and what measured learning changes occur?
+- Human acceptance of the deployed Web build remains open.
 
 ## User approval
 
 Gameplay: user selected B (resource allocation board) on 2026-11-30. Visual: user selected B (micro-glow paper theater) on 2026-11-30. Public Web delivery: confirmed.
+
 
 
