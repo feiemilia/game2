@@ -44,15 +44,16 @@ required_tests:
   - GitHub Pages workflow completes and published URL loads the game
 passed_tests:
   - Godot 4.7.2 headless gameplay flow smoke test: title, movement, collectible scoring, allocation targets, hint/wrong-reason penalty, both keys, levels, and results
-  - Godot 4.7.2 Web Release export created HTML, JavaScript, WebAssembly, and PCK outputs
-  - GitHub Pages deployment of commit 37dd263 verified: workflow completed successfully and homepage plus JS/WASM/PCK returned HTTP 200
+  - Godot 4.7.2 Web Release export created HTML, JavaScript, WebAssembly, and PCK outputs, including bundled Noto Sans TC
+  - GitHub Pages workflows for commit 31988fe completed successfully; homepage and game JS/PCK resources returned HTTP 200
 known_limitations:
   - Automated smoke coverage is not evidence of improved student learning
   - Target-age playtest and final acceptance remain open
   - The standalone Blender asset is not loaded by the current 2D game scene
-  - The previous Web build lacked bundled CJK glyphs; checking the new font on the published page is pending
+  - Published browser preview shows the bundled Traditional Chinese font and game title; target-age playability is not yet validated
   - Web export uses project-scoped Godot 4.7.2 templates
   - Original C:\blender Blender 5.3 failed to start in this environment; Blender 4.5.3 was used to create the model
+
 
 
 

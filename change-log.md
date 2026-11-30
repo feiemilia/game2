@@ -77,3 +77,9 @@
 
 - Set the embedded Noto Sans TC variable font to a medium weight for stronger readability on the pale paper UI while retaining the selected visual direction.
 - Godot 4.7.2 flow smoke test passed and Web Release export completed.
+
+## 2026-11-30 — Final browser verification
+
+- GitHub Actions completed successfully for commit `31988fe`; the Pages homepage and JS/PCK game resources returned HTTP 200.
+- Opened the live game in a browser and confirmed the canvas title screen and Traditional Chinese glyphs render. Root and direct `index.html` entries both load the game after page refresh.
+- Target-age playtesting and final human acceptance remain open.
