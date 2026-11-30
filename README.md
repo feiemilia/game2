@@ -1,5 +1,7 @@
 # 小小夢魔：生活理財冒險
 
+[立即遊玩網頁版 →](https://feiemilia.github.io/game2/index.html)
+
 一款原創 Godot 4 兒童生活理財冒險遊戲，採用使用者選定的「資源配置盤」玩法與「微光紙雕劇場」美術方向。目標年齡暫定 8–12 歲，尚待實際目標年齡試玩確認。
 
 ## 開始遊戲
@@ -17,6 +19,10 @@
 2. **星星果園**：把 100 枚資源分給蘋果、梨子與柚子樹；至少分給兩種樹，單一樹種最多 60 枚，再說明寒霜情境下分散風險的作用。分散可降低集中風險，但不保證獲利；通過後取得 KEY。
 
 兩關顯示各自分數、總分和 KEY。合理配置得 40 分；理由答對可得最高 60 分，使用提示或先答錯會降低理由分。每關可收集三枚星星果實加分。結尾會顯示兩項學習目標的進度。這些分數只代表遊戲內表現，未經學生前後測驗證，不能視為學習成效證明。
+
+## Web 字型
+
+遊戲隨包附上 Noto Sans TC 動態字型，讓瀏覽器也能正確顯示繁體中文；授權依 SIL Open Font License 1.1 隨附於 ssets/fonts/OFL-1.1-Noto-Sans-TC.txt。
 
 ## Blender 主角模型
 
@@ -38,10 +44,12 @@ C:\Godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res:
 
 ## Web 版
 
-`web-export/` 是 Godot 4.7.2 Web Release 匯出。執行 `Export_Web.ps1` 可重新匯出，`Run_Web_Preview.ps1` 會透過本機 HTTP 伺服器預覽。不要直接以 `file://` 開啟 HTML。Web 範本位於 `.godot-web-runtime` 的專案範圍內。
+`web-export/` 是 Godot 4.7.2 Web Release 匯出。執行 `Export_Web.ps1` 可重新匯出，`Run_Web_Preview.ps1` 會透過本機 HTTP 伺服器預覽；網頁版直接開啟 [遊戲入口](https://feiemilia.github.io/game2/index.html)。不要直接以 `file://` 開啟 HTML。Web 範本位於 `.godot-web-runtime` 的專案範圍內。
 
 GitHub Pages：<https://feiemilia.github.io/game2/> ；原始碼與匯出檔：<https://github.com/feiemilia/game2>。網頁採全螢幕 Godot 畫布與深色載入頁，分數、KEY 和互動介面顯示於遊戲中。
 
 ## 設計紀錄
 
 核心選擇與視覺稿收錄在 `design/concept-tournament.md`、`design/visual-directions/`、`decision-log.md` 和 `project-state.yaml`。參考作品只提供氣氛方向；角色、道具與場景均為原創。
+
+

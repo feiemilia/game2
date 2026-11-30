@@ -65,3 +65,10 @@
 
 - Confirmed GitHub Actions run `46431153094` completed successfully for commit `37dd263`.
 - Rechecked the live Pages homepage and JS, PCK, and WASM endpoints; all returned HTTP 200 after propagation.
+
+## 2026-11-30 — Web readability optimization
+
+- The live game loaded but rendered Traditional Chinese as missing-glyph boxes because the project used system-font lookup, which does not provide a bundled CJK font in Web builds.
+- Bundled the locally installed Noto Sans TC variable font under its SIL OFL 1.1 license and switched the canvas renderer to the embedded font. No game text was sent to a third-party font service.
+- Added a direct game-entry link near the top of the README because the public root route was showing the stale Markdown landing page while `/index.html` correctly served the game.
+- Re-exported Web build; smoke test passed after Godot imported the font resource.

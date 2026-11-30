@@ -11,3 +11,9 @@ powershell -ExecutionPolicy Bypass -File .\Run_Web_Preview.ps1
 腳本會從 `http://127.0.0.1:8000` 提供檔案，並嘗試開啟預設瀏覽器。再次匯出可執行專案根目錄的 `Export_Web.ps1`。關閉伺服器可在 PowerShell 視窗按 Ctrl+C。
 
 Godot Web 輸出需搭配本機或正式網站的 HTTP(S) 伺服器。此版本使用無執行緒範本，不需跨來源隔離標頭。正式託管若改用多執行緒版，則需另行設定相應 COOP/COEP 標頭。
+
+## 字型與可讀性
+
+Web 版已內嵌 Noto Sans TC 字型，確保沒有安裝中文字型的瀏覽器也能閱讀遊戲文字。字型依 SIL Open Font License 1.1 授權，見專案 `assets/fonts/OFL-1.1-Noto-Sans-TC.txt`。
+
+建議直接以 `index.html` 開啟遊戲；若 GitHub Pages 根目錄仍顯示快取的說明文件，請使用 https://feiemilia.github.io/game2/index.html 。

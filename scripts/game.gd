@@ -46,8 +46,7 @@ var quizzes := [
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(W, H)
-	font = SystemFont.new()
-	font.font_names = PackedStringArray(["Microsoft JhengHei UI", "Microsoft JhengHei", "Noto Sans CJK TC", "Arial"])
+	font = load("res://assets/fonts/NotoSansTC-VF.ttf") as Font
 	focus_mode = Control.FOCUS_ALL
 	grab_focus()
 	_sync_web_shell()
@@ -793,3 +792,4 @@ func _draw_star(center: Vector2, radius: float, color: Color) -> void:
 		var r := radius if i % 2 == 0 else radius * 0.46
 		pts.append(center + Vector2(cos(a), sin(a)) * r)
 	draw_colored_polygon(pts, color)
+

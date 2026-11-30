@@ -50,8 +50,9 @@ known_limitations:
   - Automated smoke coverage is not evidence of improved student learning
   - Target-age playtest and final acceptance remain open
   - The standalone Blender asset is not loaded by the current 2D game scene
-  - Web preview has not been browser-verified in this environment
+  - The previous Web build lacked bundled CJK glyphs; checking the new font on the published page is pending
   - Web export uses project-scoped Godot 4.7.2 templates
   - Original C:\blender Blender 5.3 failed to start in this environment; Blender 4.5.3 was used to create the model
+
 
 
