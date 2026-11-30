@@ -72,3 +72,8 @@
 - Bundled the locally installed Noto Sans TC variable font under its SIL OFL 1.1 license and switched the canvas renderer to the embedded font. No game text was sent to a third-party font service.
 - Added a direct game-entry link near the top of the README because the public root route was showing the stale Markdown landing page while `/index.html` correctly served the game.
 - Re-exported Web build; smoke test passed after Godot imported the font resource.
+
+## 2026-11-30 — CJK font weight refinement
+
+- Set the embedded Noto Sans TC variable font to a medium weight for stronger readability on the pale paper UI while retaining the selected visual direction.
+- Godot 4.7.2 flow smoke test passed and Web Release export completed.

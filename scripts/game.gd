@@ -46,7 +46,11 @@ var quizzes := [
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(W, H)
-	font = load("res://assets/fonts/NotoSansTC-VF.ttf") as Font
+	var cjk_font := load("res://assets/fonts/NotoSansTC-VF.ttf") as Font
+	var readable_font := FontVariation.new()
+	readable_font.base_font = cjk_font
+	readable_font.variation_opentype = {"wght": 550.0}
+	font = readable_font
 	focus_mode = Control.FOCUS_ALL
 	grab_focus()
 	_sync_web_shell()
@@ -792,4 +796,6 @@ func _draw_star(center: Vector2, radius: float, color: Color) -> void:
 		var r := radius if i % 2 == 0 else radius * 0.46
 		pts.append(center + Vector2(cos(a), sin(a)) * r)
 	draw_colored_polygon(pts, color)
+
+
 
