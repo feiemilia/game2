@@ -50,7 +50,7 @@ Godot project in this workspace; Web Release is deployed to https://github.com/f
 - Functional: both challenges require a correct solution before their keys appear; each level score and final result are visible.
 - Learning hypothesis: post-activity learners can better identify a suitable saving plan and explain a basic investment risk/diversification choice than on a matched pre-activity prompt. This must be tested; it is not yet an observed result.
 - Integrity/accessibility: event review and playtest observation show low random answer behavior and manageable confusion; indicators and thresholds are specified before formal testing.
-- Delivery: browser opens local export via a local HTTP server and completes both levels.
+- Delivery: local HTTP preview and public GitHub Pages homepage plus game resources return HTTP 200.
 
 ## Assumptions to test
 
@@ -66,13 +66,10 @@ Godot project in this workspace; Web Release is deployed to https://github.com/f
 - Final screen compares demonstrated outcomes across the two concepts, without claiming measured learning gain absent pre/post evidence.
 - Web build runs from local HTTP serving with no missing assets.
 
-## Open questions
-
-- Which gameplay concept from the concept tournament should be developed?
-- Which visual direction should be applied after gameplay selection?
-- What exact grade band, language(s), and curriculum standard should be targeted?
+## Open questions`r`n`r`n- What exact grade band, language(s), and curriculum standard should be targeted?`r`n- What do target-age learners find confusing, and what measured learning changes occur?`r`n- Human acceptance of the deployed Web build remains open.
 
 ## User approval
 
 Gameplay: user selected B (resource allocation board) on 2026-11-30. Visual: user selected B (micro-glow paper theater) on 2026-11-30. Public Web delivery: confirmed.
+
 

@@ -54,3 +54,9 @@
 ## 2026-11-30 — Documentation aligned to selected build
 
 - Updated project brief, state ledger, and README to describe the approved B gameplay and visual direction, current test evidence, Blender asset status, and remaining target-age playtest/acceptance work.
+
+## 2026-11-30 — Web build published
+
+- Re-exported Godot 4.7.2 Web Release and synchronized the game source, design decisions, and exported files to GitHub repository `feiemilia/game2`.
+- Published commit `0a5c7cf` to `main`; verified the Pages homepage and JS/PCK/WASM resource endpoints returned HTTP 200.
+- Browser gameplay and target-age playtesting remain unverified; the Pages status confirms assets are served, not measured learning impact.
