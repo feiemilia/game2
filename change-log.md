@@ -60,3 +60,8 @@
 - Re-exported Godot 4.7.2 Web Release and synchronized the game source, design decisions, and exported files to GitHub repository `feiemilia/game2`.
 - Published commit `0a5c7cf` to `main`; verified the Pages homepage and JS/PCK/WASM resource endpoints returned HTTP 200.
 - Browser gameplay and target-age playtesting remain unverified; the Pages status confirms assets are served, not measured learning impact.
+
+## 2026-11-30 — Deployment confirmation
+
+- Confirmed GitHub Actions run `46431153094` completed successfully for commit `37dd263`.
+- Rechecked the live Pages homepage and JS, PCK, and WASM endpoints; all returned HTTP 200 after propagation.
