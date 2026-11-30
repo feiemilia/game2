@@ -1,6 +1,6 @@
 # 小小夢魔：生活理財冒險 — Project Brief
 
-Status: draft (requirements baseline recorded; gameplay and visual approval gates remain open)
+Status: gameplay and visual directions selected; Godot implementation in progress; target-age playtest and final acceptance remain open
 
 ## Goal
 
@@ -32,18 +32,18 @@ AI supports concept generation, rubric-based pre-scoring, implementation, and te
 
 MVP: two levels, one required finance interaction per level, solve-to-key progression, score feedback, final progress result, keyboard/touch-friendly local web build, and reusable Blender asset(s).
 
-Non-goals: real money, real securities, financial recommendations, student analytics/identifiers, public hosting, multiplayer, or claims of validated learning gains.
+Non-goals: real money, real securities, financial recommendations, student analytics/identifiers, multiplayer, or claims of validated learning gains.
 
 ## Constraints and risks
 
 - Strong priority on learning; guessing/exploitation and overload receive maximum (0.30) diagnostic penalties.
 - Young learners need plain language, low reading burden, explainable feedback, recoverable mistakes, and non-punitive retries.
-- Current Godot Web templates are missing; export is blocked until the matching official templates are available.
+- Godot 4.7.2 Web Release uses a project-scoped export template; do not assume a global template installation.
 - The user-provided reference is a mood reference only; no copied copyrighted characters, scenes, or assets.
 
 ## Delivery context
 
-Local Godot Web export files in this workspace; not publicly hosted.
+Godot project in this workspace; Web Release is deployed to https://github.com/feiemilia/game2 and GitHub Pages at https://feiemilia.github.io/game2/.
 
 ## Success measures
 
@@ -74,4 +74,5 @@ Local Godot Web export files in this workspace; not publicly hosted.
 
 ## User approval
 
-Gameplay and visual direction: pending explicit selection. Local Web delivery scope: confirmed.
+Gameplay: user selected B (resource allocation board) on 2026-11-30. Visual: user selected B (micro-glow paper theater) on 2026-11-30. Public Web delivery: confirmed.
+

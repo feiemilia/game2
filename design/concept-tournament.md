@@ -79,19 +79,15 @@ G/R/D 分別為 0–100。表內所有值均為 `ai_pre_score`、信心低，僅
 
 測試重組假說：「將 B 的資源盤加入 E′的理由卡」會不會成為不同、可驗證的第四種循環？快速流程圖顯示兩者同樣是先分配／比較，再配理由；重組只增加 UI 操作，沒有改變核心決策或產生新的可測假說，因此不建立第四個候選。C 的時間軸與 B/E′仍保留不同核心動詞（排時間、分配資源、比較方案）。三種方向已足以測試主要學習風險，停止迭代。
 
-## 待使用者決策
+## 使用者選擇
 
-請選一項：
+- Date: 2026-11-30
+- Decision owner: user
+- Status: gameplay and visual directions approved; build and verification in progress
+- Selected: **B — 資源配置盤**. Stage 1 allocates limited star coins among today's needs, a savings goal, and sharing, then explains the plan. Stage 2 allocates orchard resources across different trees and explains concentration risk. The existing A quiz was replaced by the selected B allocation loop and user-selected B visual direction.
+- Selected visual: B — 微光紙雕劇場, recorded in D-009. Next: verify the two-level build and collect target-age playtest evidence before claiming learning impact.
 
-- **採用 B**：資源配置盤；第二關用分散資源的果園情境。
-- **採用 C**：目標時間軸；比較適合期限的儲蓄／投資情境。
-- **採用 E′**：兩方案單變項比較，再配對理由卡。
-- **修訂**：說明要保留或改動哪個核心動詞／機制；重算影響的概念。
-- **暫停**：保留現況，不開始 gameplay vertical slice。
-
-既有遊戲 A 可繼續作為可執行基準，但若要依 `game-design` 正式完成後續迭代，請明確採用或修訂某個方向。選定玩法後，才提供三個同內容、同狀態的視覺方向讓你選。
-
-## 原型與評估計畫（僅待選定後執行）
+## 原型與評估計畫（玩法及視覺方向已選；需目標年齡試玩）
 
 - 先用一頁紙原型測兩個關卡中較難的機制；每名兒童只需完成一輪，不記錄姓名。
 - 前測與後測使用平行題、固定解釋量尺；記錄答對率、理由品質、提示/重試、亂點與困惑回報。
@@ -103,3 +99,4 @@ G/R/D 分別為 0–100。表內所有值均為 `ai_pre_score`、信心低，僅
 - CFPB, *Financial Education Curriculum Review Tool — Elementary School content*: https://files.consumerfinance.gov/f/documents/cfpb_youth-financial-education-curriculum-review-tool.pdf
 - CFPB, *Youth Personal Finance Pedagogy: Teaching elementary school students*: https://files.consumerfinance.gov/f/documents/cfpb_pedagogy_elementary-school_handout.pdf
 - CFPB, *Saving for this or that* (elementary goal-based saving activity): https://files.consumerfinance.gov/f/documents/cfpb_building_block_activities_saving-this-that_guide.pdf
+

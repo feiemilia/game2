@@ -1,35 +1,34 @@
 project_id: dream-sprite-financial-literacy
 mode: continuous
-current_phase: dt-ideate
-requirements_version: 0.2
+current_phase: sdlc-verify
+requirements_version: 0.4
 gate_status: pending
 dt_handoff: pending
 sdlc_release: pending
 final_acceptance: pending
 confirmed:
-  - Audience: elementary-school learners
+  - Audience: elementary-school learners; age band tentatively 8-12 and awaits target-age playtest
   - Subject: everyday personal finance, saving, and age-appropriate investment concepts
   - Game length: two levels, each with one required interactive learning activity
   - Progression: each level awards a key only after its challenge is solved
-  - Feedback: show score per level and a final learning progress summary
+  - Feedback: show score per level and a final progress summary
   - Learning priority: learning outcomes (Learning-first profile)
   - Integrity and accessibility: strongly penalize guessing/exploitation and cognitive overload
-  - Delivery: local Web export and deployment to the public feiemilia/game2 GitHub repository; GitHub Pages hosting requested on 2026-11-24
-  - Visual reference: user-provided Little Nightmares Steam page and attached illustrated references; use only as mood/reference, not copied assets
+  - Delivery: local Web export and deployment to public feiemilia/game2 GitHub repository; GitHub Pages hosting confirmed 2026-11-24
+  - Visual reference: supplied Little Nightmares page/images guide mood only; all game assets are original
+  - Gameplay selection: user selected concept B (resource allocation board) on 2026-11-30
+  - Visual selection: user selected direction B (micro-glow papercraft theater) on 2026-11-30
 assumptions:
-  - Age band is approximately 8-12; exact grade, language, and curriculum standards are not yet specified
-  - Two-level scope should focus on goal-based budgeting/saving and risk-aware investing, without financial advice
-  - Existing Godot project is an incumbent prototype, not yet the user's approved final gameplay direction
-  - Observe learning with task accuracy plus a brief explain-your-choice prompt; observe guessing/overload through interaction events and playtest notes
+  - Two activities teach goal-based budgeting/saving and risk-aware diversification without financial advice
+  - Score feedback and recoverable mistakes may discourage random guessing; this requires target-age observation
 open_questions:
-  - Human selection of gameplay concept from the blind tournament shortlist
-  - Human selection of one visual direction after gameplay approval
-  - Exact grade, localization, and school curriculum alignment
-  - Human acceptance after local Web build review
+  - Exact grade band, language, and curriculum alignment
+  - Target-age playtest and final human acceptance of exported web game
 artifacts:
   project_brief: project-brief.md
   decision_log: decision-log.md
   concept_tournament: design/concept-tournament.md
+  visual_directions: design/visual-directions/index.html
   change_log: change-log.md
   traceability: README.md
   blender_source: blender/create_dream_sprite.py
@@ -41,18 +40,16 @@ required_tests:
   - Headless gameplay/flow smoke test
   - GUI launch and core input smoke test
   - Web export completes with project assets included
-  - Local web server can serve exported entry point and wasm/pck assets
+  - Local web server serves exported entry point and wasm/pck assets
   - GitHub Pages workflow completes and published URL loads the game
 passed_tests:
-  - Godot 4.7.2 headless gameplay flow smoke test: title, movement, score, retry, keys, both levels, results
-  - Godot 4.7.2 Web Release export succeeded; HTML, JavaScript, WebAssembly, and PCK outputs were created
-  - GitHub Pages deployment completed; homepage and JavaScript/WASM/PCK assets returned HTTP 200
-  - Full-screen star-night Web shell exported for the second reference, with no unresolved Godot template tokens
-  - GitHub Pages root published the full-screen shell; homepage contains the expected shell and JS/WASM/PCK resources return HTTP 200 (native Pages run 45616324180)
-  - Latest reference shell exported with centered brand, bottom progress bar, feature check, and no unresolved Godot tokens
+  - Godot 4.7.2 headless gameplay flow smoke test: title, movement, collectible scoring, allocation targets, hint/wrong-reason penalty, both keys, levels, and results
+  - Godot 4.7.2 Web Release export created HTML, JavaScript, WebAssembly, and PCK outputs
+  - GitHub Pages deployment completed previously; homepage and JS/WASM/PCK returned HTTP 200
 known_limitations:
-  - Existing tests are automated smoke coverage, not evidence of improved student learning
-  - Web export uses a project-scoped official Godot 4.7.2 template; it is not installed in the default user template directory
-  - Local browser preview was not verified because this environment denied local loopback socket access
-  - Initial GitHub Pages Actions run 45413713178 failed while Pages was disabled; Pages was enabled and deployment run 45430656023 succeeded
-  - Original C:\blender Blender 5.3 build previously failed on this CPU; portable Blender 4.5.3 was used successfully
+  - Automated smoke coverage is not evidence of improved student learning
+  - Target-age playtest and final acceptance remain open
+  - The standalone Blender asset is not loaded by the current 2D game scene
+  - Web preview has not been browser-verified in this environment
+  - Web export uses project-scoped Godot 4.7.2 templates
+  - Original C:\blender Blender 5.3 failed to start in this environment; Blender 4.5.3 was used to create the model

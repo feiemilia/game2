@@ -1,5 +1,11 @@
 # Change Log
 
+## 2026-11-30 — B gameplay selected; visual gate prepared
+
+- Recorded the user's selection of concept B, the resource allocation board.
+- Created three 16:9 SVG gameplay mockups with the same level, budget, interaction state, score/KEY values, prompt, consequences, and control text: cinematic mist-night storybook, warm papercraft theater, and high-contrast star board game.
+- Added a side-by-side preview and evidence-labeled visual comparison. Gameplay implementation remains at the visual approval gate.
+
 ## 2026-11-25 — 微光理財屋 Web presentation
 
 - Updated the full-screen custom shell to use the reference's minimal dark startup overlay, centered game identity, bottom loading progress, and browser-feature/load failure feedback.
@@ -37,3 +43,14 @@
 - Added a local preview server and repeatable export command.
 - Added a GitHub Pages Actions workflow and pushed the project plus Web build to `feiemilia/game2` on `main` (initial project commit `87ac6de`). Follow-up commits documented Pages setup and export verification. Blender portable runtime and Godot caches were excluded.
 - GitHub Pages was enabled, and deployment run `45430656023` succeeded on 2026-11-24. The homepage and JS/WASM/PCK assets returned HTTP 200.
+
+## 2026-11-30 — Implemented selected B gameplay and visual direction
+
+- Replaced the quiz interaction with a 100-star resource allocation board in both levels, followed by a reason choice; each KEY remains locked until both steps pass.
+- Added saving/needs thresholds, fixed frost risk scenario, diversification and concentration limits, explanatory feedback, hint and wrong-answer score penalties, per-level scoring, collectibles, and 0/2-to-2/2 progress summary.
+- Applied warm paper cards, teal/gold accents, and soft-lit papercraft language to the Godot interface.
+- Updated the automated flow smoke test; Godot 4.7.2 headless flow test passed. This is not a target-age playtest.
+
+## 2026-11-30 — Documentation aligned to selected build
+
+- Updated project brief, state ledger, and README to describe the approved B gameplay and visual direction, current test evidence, Blender asset status, and remaining target-age playtest/acceptance work.

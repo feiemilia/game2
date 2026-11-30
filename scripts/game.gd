@@ -8,6 +8,9 @@ const CREAM := Color("fff5dc")
 const GOLD := Color("ffd166")
 const TEAL := Color("65dec1")
 const INK := Color("202642")
+const PAPER := Color("fff7e8")
+const PAPER_EDGE := Color("b78d62")
+const PAPER_INK := Color("354052")
 
 var screen := "title"
 var stage := 1
@@ -18,11 +21,18 @@ var grounded := true
 var camera_x := 0.0
 var score := 0
 var stage_score := 0
+var stage_scores := [0, 0]
 var coins := [false, false, false, false, false, false]
 var keys := [false, false]
 var question_open := false
 var wrong := false
 var first_try := [false, false]
+var allocation := [0, 0, 0]
+var interaction_phase := "allocate"
+var selected_slot := 0
+var reason_mistakes := [0, 0]
+var hint_used := [false, false]
+var interaction_feedback := ""
 var left_down := false
 var right_down := false
 var jump_now := false
@@ -30,8 +40,8 @@ var answer_rects: Array[Rect2] = []
 var font: Font
 
 var quizzes := [
-	{"title":"月光市集・零用錢分配", "story":"你有 100 元零用錢，想買點心，也想存下來。哪個做法最能幫未來的自己？", "answers":["全部花掉，今天最開心", "先存一部分，再安排想買的東西", "跟朋友借更多來買"]},
-	{"title":"星星果園・投資小隊", "story":"果園有不同種果樹，天氣變化可能影響收成。怎麼做比較能分散風險？", "answers":["把所有資源放在一棵樹", "相信一定賺，借錢買更多", "分散到不同果樹，並了解風險"]}
+	{"title":"月光市集・整理 100 枚星幣", "story":"下週要買雨衣，至少準備 20 枚；星星燈存款至少 40 枚。剩下可存下或分享。", "items":["今天需要", "夢想存款", "分享"], "goals":["雨衣", "星星燈", "幫助朋友"], "minimums":[20, 40, 0], "reasons":["先準備近期需要，再存一部分追夢；剩下的再決定怎麼用。", "把 100 枚全花掉，明天也一定還有一樣多。", "借越多星幣，夢想就一定越快完成。"]},
+	{"title":"星星果園・分配 100 枚資源", "story":"寒霜可能影響蘋果樹。把資源分給不同樹種，看看固定情境會如何變化。", "items":["蘋果樹", "梨子樹", "柚子樹"], "goals":["寒霜情境", "一般情境", "一般情境"], "minimums":[0, 0, 0], "reasons":["分散能降低單一樹種受影響的程度，但不保證一定有好收成。", "把所有資源放在蘋果樹，寒霜就不會影響它。", "分散之後一定獲利，不必再了解風險。"]}
 ]
 
 func _ready() -> void:
@@ -67,7 +77,9 @@ func _process(delta: float) -> void:
 func _collect_coins() -> void:
 	var places := [255.0, 478.0, 715.0, 1055.0, 1275.0, 1500.0]
 	var collected := false
-	for i in range(places.size()):
+	var start := 0 if stage == 1 else 3
+	for local_i in range(3):
+		var i := start + local_i
 		if not coins[i] and absf(x - places[i]) < 38:
 			coins[i] = true
 			score += 10
@@ -78,6 +90,24 @@ func _collect_coins() -> void:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if question_open:
+			if interaction_phase == "allocate":
+				if event.keycode == KEY_1: selected_slot = 0
+				elif event.keycode == KEY_2: selected_slot = 1
+				elif event.keycode == KEY_3: selected_slot = 2
+				elif event.keycode == KEY_SPACE: _change_allocation(selected_slot, 20)
+				elif event.keycode == KEY_BACKSPACE: _change_allocation(selected_slot, -20)
+				elif event.keycode == KEY_ENTER: _check_allocation()
+				elif event.keycode == KEY_H: _use_hint()
+				elif event.keycode == KEY_ESCAPE: question_open = false
+				elif event.keycode == KEY_E: _use_hint()
+			else:
+				if event.keycode == KEY_1: _answer(0)
+				elif event.keycode == KEY_2: _answer(1)
+				elif event.keycode == KEY_3: _answer(2)
+				elif event.keycode == KEY_H: _use_hint()
+			queue_redraw()
+			return
 		if event.keycode == KEY_ENTER:
 			if screen == "title": _start_stage(1)
 			elif screen == "key1": _start_stage(2)
@@ -104,8 +134,17 @@ func _click(p: Vector2) -> void:
 			var station := 825.0 if stage == 1 else 1640.0
 			if absf(x - station) < 175: _open_quiz()
 	elif question_open:
-		for i in range(answer_rects.size()):
-			if answer_rects[i].has_point(p): _answer(i)
+		if Rect2(105, 552, 190, 54).has_point(p):
+			_use_hint()
+		elif interaction_phase == "allocate":
+			for i in range(3):
+				var card_x := 118.0 + i * 262.0
+				if Rect2(card_x + 168, 448, 36, 40).has_point(p): _change_allocation(i, -20)
+				elif Rect2(card_x + 209, 448, 36, 40).has_point(p): _change_allocation(i, 20)
+			if Rect2(921, 552, 250, 54).has_point(p): _check_allocation()
+		else:
+			for i in range(answer_rects.size()):
+				if answer_rects[i].has_point(p): _answer(i)
 	elif screen == "key1" and Rect2(425, 520, 430, 75).has_point(p): _start_stage(2)
 	elif screen == "results" and Rect2(425, 566, 430, 74).has_point(p):
 		screen = "title"
@@ -123,8 +162,15 @@ func _start_stage(n: int) -> void:
 		coins = [false, false, false, false, false, false]
 		keys = [false, false]
 		first_try = [false, false]
+		stage_scores = [0, 0]
+		reason_mistakes = [0, 0]
+		hint_used = [false, false]
 	stage = n
 	stage_score = 0
+	allocation = [0, 0, 0]
+	interaction_phase = "allocate"
+	selected_slot = 0
+	interaction_feedback = ""
 	x = 90.0 if n == 1 else 950.0
 	y = GROUND - 25
 	vy = 0
@@ -139,22 +185,85 @@ func _start_stage(n: int) -> void:
 func _open_quiz() -> void:
 	question_open = true
 	wrong = false
+	interaction_phase = "allocate"
+	allocation = [0, 0, 0]
+	interaction_feedback = "用 + / − 分配星幣；沒有倒數，可以慢慢想。"
 	answer_rects.clear()
-	_sync_web_shell("選出最好的做法，答對才能取得 KEY。")
+	_sync_web_shell("整理有限資源，再選理由。通過後取得本關 KEY。")
+
+func _change_allocation(slot: int, amount: int) -> void:
+	if interaction_phase != "allocate": return
+	var available := 100 - _allocation_total()
+	if amount > 0 and available >= amount:
+		allocation[slot] += amount
+		interaction_feedback = "已分配 %d 枚；再看看需要與存款目標。" % amount
+	elif amount < 0 and allocation[slot] >= -amount:
+		allocation[slot] += amount
+		interaction_feedback = "已取回 %d 枚，可以重新安排。" % -amount
+	queue_redraw()
+
+func _allocation_total() -> int:
+	return int(allocation[0]) + int(allocation[1]) + int(allocation[2])
+
+func _check_allocation() -> void:
+	if interaction_phase != "allocate": return
+	if _allocation_total() != 100:
+		interaction_feedback = "先把 100 枚星幣都安排好；每次一包 20 枚。"
+		queue_redraw()
+		return
+	if stage == 1 and (allocation[0] < 20 or allocation[1] < 40):
+		interaction_feedback = "先確認雨衣至少 20 枚，星星燈存款至少 40 枚。"
+		queue_redraw()
+		return
+	if stage == 2:
+		var active_trees := 0
+		for amount in allocation:
+			if amount > 0: active_trees += 1
+		if active_trees < 2:
+			interaction_feedback = "試著分給至少兩種樹，看看寒霜影響會不會集中。"
+			queue_redraw()
+			return
+		if maxi(allocation[0], maxi(allocation[1], allocation[2])) > 60:
+			interaction_feedback = "再分散一點：單一樹種最多放 60 枚。"
+			queue_redraw()
+			return
+	interaction_phase = "reason"
+	wrong = false
+	interaction_feedback = "配置達標！選一個理由，說明你的計畫。"
+	stage_score += 40
+	score += 40
+	answer_rects.clear()
+	queue_redraw()
+
+func _use_hint() -> void:
+	if not question_open: return
+	hint_used[stage - 1] = true
+	if interaction_phase == "allocate":
+		interaction_feedback = "提示：先看最近需要，再看要存的目標；第二關想想寒霜會影響哪一種樹。"
+	else:
+		interaction_feedback = "提示：把理由和你看到的需要／風險對起來；分散不代表保證獲利。"
+	queue_redraw()
 
 func _answer(index: int) -> void:
-	var correct := 1 if stage == 1 else 2
+	if not question_open or interaction_phase != "reason": return
+	var correct := 0 if stage == 1 else 0
 	if index != correct:
 		wrong = true
-		_sync_web_shell("再想想：哪個選擇最能照顧未來的自己？")
+		reason_mistakes[stage - 1] += 1
+		interaction_feedback = "再想一想：%s" % ("哪個理由同時照顧近期需要和未來目標？" if stage == 1 else "寒霜影響蘋果樹時，分散有什麼幫助？")
+		_sync_web_shell(interaction_feedback)
+		queue_redraw()
 		return
-	if not wrong: first_try[stage - 1] = true
-	stage_score += 100
-	score += 100
+	var reason_points := 60 if reason_mistakes[stage - 1] == 0 and not hint_used[stage - 1] else (30 if reason_mistakes[stage - 1] <= 1 else 10)
+	first_try[stage - 1] = reason_mistakes[stage - 1] == 0 and not hint_used[stage - 1]
+	stage_score += reason_points
+	score += reason_points
+	stage_scores[stage - 1] = stage_score
 	keys[stage - 1] = true
 	question_open = false
 	screen = "key1" if stage == 1 else "results"
-	_sync_web_shell("拿到鑰匙了！準備前往下一關。" if stage == 1 else "兩把鑰匙都點亮了，冒險完成！")
+	_sync_web_shell("計畫完成，拿到本關 KEY！" if stage == 1 else "果園計畫完成，兩把 KEY 都點亮了！")
+	queue_redraw()
 
 func _draw() -> void:
 	if screen == "title":
@@ -176,16 +285,16 @@ func _draw_title() -> void:
 	_draw_room_floor(0.0)
 	_draw_room_door(0.0)
 	_draw_hero(Vector2(365, 541))
-	_panel(Rect2(315, 58, 650, 590), Color(0.035, 0.055, 0.12, 0.88), Color("8a83be"))
-	_text("DREAM ISLAND  /  小小夢魔", Vector2(398, 123), 17, Color("a8f0dd"))
-	_text("星光理財島", Vector2(421, 207), 58, CREAM)
-	_text("把聰明選擇，變成發光的冒險", Vector2(415, 254), 24, Color("d1d8f4"))
+	_paper_panel(Rect2(315, 58, 650, 590), PAPER)
+	_text("DREAM ISLAND  /  小小夢魔", Vector2(398, 123), 17, Color("718477"))
+	_text("微光理財屋", Vector2(421, 207), 58, PAPER_INK)
+	_text("把聰明選擇，變成發光的冒險", Vector2(415, 254), 24, Color("667083"))
 	_coin(Vector2(482, 327), 1.1)
 	_coin(Vector2(802, 327), 1.1)
-	_text("兩段旅程　·　兩把鑰匙　·　一起學會理財", Vector2(392, 402), 21, GOLD)
-	_text("方向鍵移動　空白鍵跳躍　靠近光門按 E 挑戰", Vector2(389, 457), 18, Color("d6def7"))
-	_button(Rect2(465, 530, 350, 78), "開始冒險　▶", TEAL, INK, 28)
-	_text("適合小學生｜存錢、規劃與認識投資風險", Vector2(408, 628), 17, Color("b4bbd4"))
+	_text("兩段旅程　·　兩把鑰匙　·　一起學會理財", Vector2(392, 402), 21, Color("a77a39"))
+	_text("方向鍵移動　空白鍵跳躍　靠近光門按 E 挑戰", Vector2(389, 457), 18, Color("596477"))
+	_paper_button(Rect2(465, 530, 350, 78), "開始冒險　▶", Color("5c9d8f"), Color.WHITE, 28)
+	_text("適合小學生｜存錢、規劃與認識投資風險", Vector2(408, 628), 17, Color("727b88"))
 
 func _draw_background(offset: float) -> void:
 	draw_rect(Rect2(0, 0, W, H), Color("263a68") if stage > 0 else Color("3987c9"))
@@ -295,11 +404,11 @@ func _draw_touch_buttons() -> void:
 	_button(Rect2(1082, 612, 132, 78), "跳躍", Color("323955"), CREAM, 22)
 
 func _draw_hud() -> void:
-	_panel(Rect2(28, 22, 412, 98), Color(0.04, 0.06, 0.13, 0.9), Color(0.68, 0.72, 0.9))
-	_text("第 %d 關　%s" % [stage, "月光市集" if stage == 1 else "星星果園"], Vector2(49, 60), 22, CREAM)
-	_text("本關 %d 分　｜　總分 %d" % [stage_score, score], Vector2(49, 97), 17, GOLD)
-	_panel(Rect2(956, 22, 296, 98), Color(0.04, 0.06, 0.13, 0.9), Color(0.68, 0.72, 0.9))
-	_text("星星果實　%d / 6" % coins.count(true), Vector2(979, 59), 18, CREAM)
+	_paper_panel(Rect2(28, 22, 412, 98), PAPER)
+	_text("第 %d 關　%s" % [stage, "月光市集" if stage == 1 else "星星果園"], Vector2(49, 60), 22, PAPER_INK)
+	_text("本關 %d 分　｜　總分 %d" % [stage_score, score], Vector2(49, 97), 17, Color("a77a39"))
+	_paper_panel(Rect2(956, 22, 296, 98), PAPER)
+	_text("星星果實　%d / 6" % coins.count(true), Vector2(979, 59), 18, PAPER_INK)
 	_key(Vector2(1000, 93), 0.48)
 	_text("鑰匙 %d / 2" % (int(keys[0]) + int(keys[1])), Vector2(1028, 98), 16, TEAL)
 
@@ -323,56 +432,127 @@ func _sync_web_shell(message: String = "") -> void:
 	JavaScriptBridge.eval("if (typeof window.setGameHud === 'function') { window.setGameHud(%s); }" % JSON.stringify(state))
 
 func _draw_quiz() -> void:
-	draw_rect(Rect2(0, 0, W, H), Color(0.025, 0.04, 0.11, 0.8))
-	_panel(Rect2(278, 79, 724, 570), Color("f4efdf"), Color("e4c37a"))
+	draw_rect(Rect2(0, 0, W, H), Color(0.04, 0.045, 0.075, 0.82))
+	_paper_panel(Rect2(55, 32, 1170, 656), PAPER)
 	var q: Dictionary = quizzes[stage - 1]
-	_text("互動挑戰  /  答對才能取得鑰匙", Vector2(337, 134), 17, Color("77728c"))
-	_text(q.title, Vector2(337, 186), 30, INK)
-	_text(q.story, Vector2(337, 232), 19, Color("4b526b"))
-	answer_rects.clear()
-	for i in range(3):
-		var r := Rect2(337, 274 + i * 82, 606, 66)
-		answer_rects.append(r)
-		_panel(r, Color("fffaf0"), Color("b7b1cb"))
-		draw_circle(Vector2(372, r.position.y + 33), 17, Color("9b8cff"))
-		_text(str(i + 1), Vector2(367, r.position.y + 39), 17, Color.WHITE)
-		_text(q.answers[i], Vector2(407, r.position.y + 41), 19, INK)
-	if wrong: _pill(Rect2(347, 531, 586, 50), "再想一想：好選擇會照顧未來，也會先看風險。", Color("ffe1c5"), Color("744837"))
-	else: _text("點選一個答案。答錯也沒關係，可以再想一想！", Vector2(365, 603), 17, Color("77728c"))
+	_text("微光紙雕劇場　/　互動挑戰", Vector2(91, 76), 16, Color("788092"))
+	_text(q.title, Vector2(91, 111), 26, PAPER_INK)
+	_text(q.story, Vector2(91, 148), 17, Color("596477"))
+	_text("KEY %d / 2" % (int(keys[0]) + int(keys[1])), Vector2(1020, 75), 16, Color("957447"))
+	_paper_panel(Rect2(906, 183, 278, 300), Color("f2e7d4"))
+	_text("即時回饋", Vector2(928, 219), 20, PAPER_INK)
+	if stage == 1:
+		_text("雨衣　%d / 20 枚" % allocation[0], Vector2(928, 263), 15, Color("536072"))
+		_text("星星燈　%d / 40 枚" % allocation[1], Vector2(928, 298), 15, Color("536072"))
+		_text("分享　%d 枚" % allocation[2], Vector2(928, 333), 15, Color("536072"))
+	else:
+		_text("蘋果樹　%d 枚" % allocation[0], Vector2(928, 263), 15, Color("536072"))
+		_text("梨子樹　%d 枚" % allocation[1], Vector2(928, 298), 15, Color("536072"))
+		_text("柚子樹　%d 枚" % allocation[2], Vector2(928, 333), 15, Color("536072"))
+		_text("寒霜情境會影響蘋果樹。", Vector2(928, 370), 13, Color("a15e4d"))
+		_text("分散不保證有好收成。", Vector2(928, 393), 13, Color("a15e4d"))
+	_text("未分配　%d 枚" % (100 - _allocation_total()), Vector2(928, 435), 15, Color("4d7d72"))
+	_text("本關 %d　｜　總分 %d" % [stage_score, score], Vector2(928, 463), 14, PAPER_INK)
+	if interaction_phase == "allocate":
+		for i in range(3):
+			var card_x := 118.0 + i * 262.0
+			_paper_panel(Rect2(card_x, 183, 244, 300), Color("fffaf0"))
+			if selected_slot == i:
+				draw_rect(Rect2(card_x + 4, 187, 236, 292), Color("5c9d8f"), false, 3.0)
+			var badge := Color("dbb66f") if i == 0 else (Color("82aa95") if i == 1 else Color("bb91ab"))
+			draw_circle(Vector2(card_x + 122, 228), 24, badge.lightened(0.52))
+			if stage == 2: _draw_fruit_icon(Vector2(card_x + 122, 228), i)
+			elif i == 0: _draw_umbrella_icon(Vector2(card_x + 122, 228), badge)
+			elif i == 1: _draw_star(Vector2(card_x + 122, 228), 18, badge)
+			else: _draw_heart_icon(Vector2(card_x + 122, 228), badge)
+			_text(q.items[i], Vector2(card_x + 18, 279), 18, PAPER_INK)
+			_text(q.goals[i], Vector2(card_x + 18, 306), 14, Color("778092"))
+			var requirement := "至少 %d 枚" % q.minimums[i] if stage == 1 and i < 2 else ("最多 60 枚" if stage == 2 else "自由配置")
+			_text(requirement, Vector2(card_x + 18, 341), 14, Color("4c8877"))
+			_bar(Rect2(card_x + 18, 360, 208, 16), clampf(float(allocation[i]) / 60.0, 0.0, 1.0), badge)
+			_text("目前放入　%d 枚" % allocation[i], Vector2(card_x + 18, 409), 14, PAPER_INK)
+			_paper_button(Rect2(card_x + 168, 438, 36, 40), "−", Color("eadfce"), PAPER_INK, 22)
+			_paper_button(Rect2(card_x + 209, 438, 36, 40), "+", badge, Color.WHITE, 21)
+			answer_rects.clear()
+		_text("資源盤　%d / 100　｜　每包 20 枚" % _allocation_total(), Vector2(119, 516), 16, PAPER_INK)
+		for i in range(5):
+			var cx := 365.0 + i * 50.0
+			var available := i < int((100 - _allocation_total()) / 20)
+			draw_circle(Vector2(cx, 510), 17, Color("e9c56f") if available else Color("d3d0c9"))
+			_text("20", Vector2(cx - 10, 515), 11, PAPER_INK)
+		_text("按 1–3 選格、Space 放一包、Backspace 取回。無倒數。", Vector2(650, 516), 12, Color("6b7482"))
+	else:
+		_text("配置達標！選一個理由，說明你的計畫。", Vector2(120, 205), 18, Color("4c8877"))
+		answer_rects.clear()
+		for i in range(3):
+			var r := Rect2(120, 231 + i * 77, 745, 63)
+			answer_rects.append(r)
+			_paper_panel(r, Color("fffaf0"))
+			draw_circle(Vector2(r.position.x + 29, r.position.y + 31), 17, Color("9a83b5"))
+			_text(str(i + 1), Vector2(r.position.x + 24, r.position.y + 37), 15, Color.WHITE)
+			_text(q.reasons[i], Vector2(r.position.x + 59, r.position.y + 38), 15, PAPER_INK)
+		_text("鍵盤 1–3 也能選理由。", Vector2(121, 481), 13, Color("6b7482"))
+	if interaction_feedback.is_empty():
+		interaction_feedback = "配置達標後，選擇最符合你想法的理由。"
+	_paper_panel(Rect2(105, 543, 795, 70), Color("f4ead8"))
+	_text(interaction_feedback, Vector2(123, 572), 14, Color("556174"))
+	_text("提示後仍可完成；理由答錯不會拿到 KEY。", Vector2(123, 598), 12, Color("85808a"))
+	_paper_button(Rect2(105, 620, 190, 48), "需要提示", Color("d8c8e1"), PAPER_INK, 16)
+	if interaction_phase == "allocate":
+		_paper_button(Rect2(921, 552, 263, 64), "檢查計畫　→", Color("5c9d8f"), Color.WHITE, 18)
+	else:
+		_text("選一個最能說明配置理由的答案。", Vector2(921, 578), 13, Color("647082"))
+		_text("分散可以降低集中風險，但不保證獲利。", Vector2(921, 601), 12, Color("9a6652"))
+
+func _draw_umbrella_icon(center: Vector2, color: Color) -> void:
+	draw_arc(center + Vector2(0, 4), 17, PI, TAU, 24, color, 4)
+	draw_line(center + Vector2(0, 2), center + Vector2(0, 20), color, 3)
+	draw_line(center + Vector2(0, 20), center + Vector2(7, 22), color, 3)
+
+func _draw_heart_icon(center: Vector2, color: Color) -> void:
+	draw_circle(center + Vector2(-6, -3), 8, color)
+	draw_circle(center + Vector2(6, -3), 8, color)
+	draw_colored_polygon(PackedVector2Array([center + Vector2(-14, 0), center + Vector2(14, 0), center + Vector2(0, 17)]), color)
+
+func _draw_fruit_icon(center: Vector2, index: int) -> void:
+	var fruits := [Color("d58a66"), Color("b8cb83"), Color("e4bd63")]
+	draw_circle(center, 13, fruits[index])
+	draw_circle(center + Vector2(-4, -4), 4, Color(1, 1, 1, 0.55))
+	draw_line(center + Vector2(0, -12), center + Vector2(2, -18), Color("708657"), 3)
 
 func _draw_key_card() -> void:
 	draw_rect(Rect2(0, 0, W, H), Color(0.025, 0.04, 0.11, 0.78))
-	_panel(Rect2(333, 120, 614, 490), Color("f4efdf"), Color("e4c37a"))
-	_text("第一關完成！", Vector2(520, 193), 35, INK)
+	_paper_panel(Rect2(333, 120, 614, 490), PAPER)
+	_text("第一關完成！", Vector2(520, 193), 35, PAPER_INK)
 	_key(Vector2(635, 291), 2.1)
-	_text("月光鑰匙到手", Vector2(535, 374), 27, Color("5b5184"))
-	_text("本關得分　%d" % stage_score, Vector2(552, 418), 20, Color("555b70"))
-	_text("先存一部分，再安排想買的東西，", Vector2(435, 459), 18, Color("555b70"))
-	_text("讓未來的自己也有選擇。", Vector2(503, 489), 18, Color("555b70"))
-	_button(Rect2(425, 520, 430, 75), "帶著鑰匙前往第二關　→", TEAL, INK, 22)
+	_text("月光鑰匙到手", Vector2(535, 374), 27, Color("6d6492"))
+	_text("本關得分　%d" % stage_score, Vector2(552, 418), 20, Color("566176"))
+	_text("你先照顧近期需要，也為夢想存下資源。", Vector2(407, 459), 18, Color("566176"))
+	_text("剩餘星幣可以再依目標安排。", Vector2(488, 489), 18, Color("566176"))
+	_paper_button(Rect2(425, 520, 430, 75), "帶著鑰匙前往第二關　→", Color("5c9d8f"), Color.WHITE, 22)
 
 func _draw_results() -> void:
 	draw_rect(Rect2(0, 0, W, H), Color(0.025, 0.04, 0.11, 0.84))
-	_panel(Rect2(266, 35, 748, 650), Color("f4efdf"), Color("e4c37a"))
-	_text("星光理財島　冒險完成！", Vector2(406, 99), 35, INK)
+	_paper_panel(Rect2(266, 35, 748, 650), PAPER)
+	_text("微光理財屋　冒險完成！", Vector2(406, 99), 35, PAPER_INK)
 	_text("兩把鑰匙都點亮了你的理財地圖。", Vector2(426, 138), 19, Color("646980"))
-	_panel(Rect2(337, 166, 606, 108), Color("fffaf0"), Color("d5c8a7"))
+	_paper_panel(Rect2(337, 166, 606, 108), Color("fffaf0"))
 	_text("總得分", Vector2(383, 212), 19, Color("73768b"))
 	_text(str(score), Vector2(523, 239), 42, Color("9b6c25"))
 	_text("分", Vector2(595, 239), 20, Color("73768b"))
 	_text("每關得分", Vector2(691, 210), 16, Color("73768b"))
-	_text("%d　＋　%d" % [100 + _coin_points(0, 3), 100 + _coin_points(3, 6)], Vector2(682, 244), 21, INK)
-	_text("我的進步成果", Vector2(379, 319), 23, INK)
+	_text("%d　＋　%d" % [stage_scores[0], stage_scores[1]], Vector2(682, 244), 21, PAPER_INK)
+	_text("我的進步成果", Vector2(379, 319), 23, PAPER_INK)
 	_text("出發時　0/2", Vector2(380, 365), 17, Color("72768c"))
 	_bar(Rect2(500, 345, 400, 28), 0.1, Color("c9c6d4"))
 	_text("開始", Vector2(910, 365), 14, Color("72768c"))
-	_text("完成後　2/2", Vector2(375, 415), 17, Color("72768c"))
+	_text("完成後　%d/2" % (int(keys[0]) + int(keys[1])), Vector2(375, 415), 17, Color("72768c"))
 	_bar(Rect2(500, 395, 400, 28), 1.0, TEAL)
 	_text("完成", Vector2(910, 415), 16, Color("317c67"))
-	_text("✓ 能規劃零用錢，理解先存後花", Vector2(412, 469), 18, Color("43546b"))
-	_text("✓ 知道分散投資，也要先了解風險", Vector2(412, 505), 18, Color("43546b"))
+	_text("✓ 能先安排生活需要，再存錢朝目標前進", Vector2(390, 469), 18, Color("43546b"))
+	_text("✓ 知道分散可降低集中風險，但不保證獲利", Vector2(376, 505), 17, Color("43546b"))
 	_text("記住：投資有風險，沒有保證獲利。", Vector2(440, 541), 16, Color("856249"))
-	_button(Rect2(425, 566, 430, 74), "再玩一次　↻", Color("b3a4ff"), Color("201e3d"), 22)
+	_paper_button(Rect2(425, 566, 430, 74), "再玩一次　↻", Color("8279a6"), Color.WHITE, 22)
 
 func _coin_points(start: int, end: int) -> int:
 	var total := 0
@@ -410,6 +590,13 @@ func _button(r: Rect2, label: String, color: Color, text_color: Color, size: int
 	var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	_text(label, Vector2(r.position.x + (r.size.x - width) / 2, r.position.y + r.size.y / 2 + size * 0.35), size, text_color)
 
+func _paper_button(r: Rect2, label: String, color: Color, text_color: Color, size: int) -> void:
+	draw_rect(Rect2(r.position + Vector2(0, 5), r.size), Color("a98d72"))
+	draw_rect(r, PAPER_EDGE)
+	draw_rect(Rect2(r.position + Vector2(2, 2), r.size - Vector2(4, 6)), color)
+	var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	_text(label, Vector2(r.position.x + (r.size.x - width) / 2, r.position.y + r.size.y / 2 + size * 0.35), size, text_color)
+
 func _pill(r: Rect2, label: String, color: Color, text_color: Color) -> void:
 	draw_rect(r, color)
 	var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
@@ -419,6 +606,11 @@ func _panel(r: Rect2, color: Color, border: Color) -> void:
 	draw_rect(Rect2(r.position + Vector2(0, 4), r.size), Color(0, 0, 0, 0.2))
 	draw_rect(r, border)
 	draw_rect(Rect2(r.position + Vector2(3, 3), r.size - Vector2(6, 6)), color)
+
+func _paper_panel(r: Rect2, color: Color) -> void:
+	draw_rect(Rect2(r.position + Vector2(0, 6), r.size), Color("685c58", 0.28))
+	draw_rect(r, PAPER_EDGE)
+	draw_rect(Rect2(r.position + Vector2(3, 3), r.size - Vector2(6, 8)), color)
 
 func _text(label: String, p: Vector2, size: int, color: Color) -> void:
 	draw_string(font, p, label, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)

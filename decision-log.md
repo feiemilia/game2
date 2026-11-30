@@ -51,3 +51,17 @@
 - Decision owner: user
 - Status: confirmed
 - Use https://victor28825252-debug.github.io/Game1/little-finance-nightmares/docs/ as the current Web shell reference: full-screen black/dark canvas, centered game identity during startup, bottom progress indicator, and clear feature/load failure notice. Preserve the two-level finance game and in-canvas HUD.
+
+## D-008 — Gameplay concept B selected
+
+- Date: 2026-11-30
+- Decision owner: user
+- Status: confirmed
+- Selected B, the resource allocation board. Stage 1 teaches allocating a limited allowance to near-term needs and a savings goal; stage 2 teaches diversification and concentration risk using a fixed frost scenario. Each stage requires a valid plan and explanation before awarding its key.
+
+## D-009 — Visual direction B selected
+
+- Date: 2026-11-30
+- Decision owner: user
+- Status: confirmed
+- Selected B, 微光紙雕劇場: layered warm paper scenery, soft light, clear high-contrast cards, and original assets. This choice approves the direction, not the claim that children have validated its usability.

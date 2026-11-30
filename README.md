@@ -1,59 +1,47 @@
-# 小小夢魔：星光理財島
+# 小小夢魔：生活理財冒險
 
-一款原創的 Godot 4 兒童生活理財冒險遊戲，以溫暖夢境與微微神祕的氛圍呈現。
+一款原創 Godot 4 兒童生活理財冒險遊戲，採用使用者選定的「資源配置盤」玩法與「微光紙雕劇場」美術方向。目標年齡暫定 8–12 歲，尚待實際目標年齡試玩確認。
 
 ## 開始遊戲
 
-雙擊 `Run_Game.bat`，或使用 Godot 4.7 開啟此資料夾中的 `project.godot` 後執行專案。標題畫面按 Enter 或點選開始。
+雙擊 `Run_Game.bat`，或以 Godot 4.7.2 開啟 `project.godot`。標題畫面按 Enter 或點開始。
 
-- 方向鍵或 A / D：移動
-- 空白鍵、W 或 ↑：跳躍
-- 靠近發光挑戰站後按 E，或點畫面上的挑戰提示
-- 畫面下方左右鍵每按一次前進一小步，跳躍鍵可點按
+- 方向鍵或 A / D：移動；空白鍵、W 或 ↑：跳躍。
+- 靠近互動站按 E，或點畫面上的挑戰提示。
+- 互動配置時按 1–3 選格、Space 增加 20、Backspace 減少 20、Enter 檢查；也可點卡片上的 − / +。
+- 按 H（或 E）看提示；理由階段按 1–3 作答。無倒數，可重新思考。
 
-## 關卡與學習目標
+## 兩關玩法
 
-1. **月光市集**：零用錢規劃與先存後花。答對互動題才能取得月光鑰匙。
-2. **星星果園**：分散投資與了解風險。答對互動題才能取得星星鑰匙。
+1. **月光市集**：把 100 枚星幣分成每包 20 枚，先準備雨衣至少 20 枚、星星燈存款至少 40 枚，再選擇怎麼使用剩餘資源。需完成配置並說明理由才得到 KEY。
+2. **星星果園**：把 100 枚資源分給蘋果、梨子與柚子樹；至少分給兩種樹，單一樹種最多 60 枚，再說明寒霜情境下分散風險的作用。分散可降低集中風險，但不保證獲利；通過後取得 KEY。
 
-收集星星果實可為各關加分。完成後會顯示總分、關卡分數，以及從冒險起點到完成兩項學習目標的進步成果。遊戲提醒兒童投資有風險，沒有保證獲利。
+兩關顯示各自分數、總分和 KEY。合理配置得 40 分；理由答對可得最高 60 分，使用提示或先答錯會降低理由分。每關可收集三枚星星果實加分。結尾會顯示兩項學習目標的進度。這些分數只代表遊戲內表現，未經學生前後測驗證，不能視為學習成效證明。
 
-## 3D 主角
+## Blender 主角模型
 
-`blender/dream_sprite.blend` 是原創小夢精靈的 Blender 場景；`blender/dream_sprite.glb` 可匯入 Godot 或其他 3D 工具。建模腳本位於 `blender/create_dream_sprite.py`。
+- [Blender 場景](/blender/dream_sprite.blend)
+- [GLB 匯出](/blender/dream_sprite.glb)
+- [建模腳本](/blender/create_dream_sprite.py)
 
-此電腦的 Intel Core Ultra 5 325 支援 SSE4.2 與 AVX2；原有 Blender 5.3 卻以非法指令狀態退出。為了產生模型，我在本專案附上 Blender 官方 4.5.3 LTS 可攜版作為相容工作版本。可用以下命令重跑建模腳本：
+模型已產生，但目前是獨立 3D 資產，未載入本遊戲的 2D 關卡。可用相容的 Blender 版本重跑 `create_dream_sprite.py`；此專案未附 Blender 可攜執行檔。原本 `C:\blender` 的 Blender 5.3 曾無法在此環境啟動，模型是使用 Blender 4.5.3 產生。
 
-```powershell
-.\blender\portable-4.5.3\blender-4.5.3-windows-x64\blender.exe -b --python .\blender\create_dream_sprite.py
-```
+## 遊戲測試
 
-## 場景美術方向
-
-兩關都改為室內夢境房間：冷色窗光、舊木地板、玩具推車、書架、月亮吊飾、暖色提燈與三燈機關門。氣氛保留神祕的童年冒險感，並以柔和燈光、可愛小精靈與非暴力謎題維持兒童友善。場景元素皆為本專案原創繪製，沒有使用參考作品的角色或素材。
-
-## 執行流程測試
-
-在專案根目錄執行以下命令，會檢查兩關、觸控移動、果實計分、答錯重試、鑰匙解鎖與結算：
+已用 Godot 4.7.2 headless 跑過兩關流程 smoke test，覆蓋標題、移動與收集、預算門檻、分散配置、提示／錯答的分數影響、兩把 KEY 和結算。命令：
 
 ```powershell
 C:\Godot\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tests/flow_smoke.gd
 ```
 
-## 需求與驗收追蹤
+自動流程測試不等同瀏覽器手動試玩或目標年齡兒童試玩；後續仍需驗證不同螢幕、操作易懂度與學習成果。
 
-| 需求 | 實作 | 驗收證據 |
-| --- | --- | --- |
-| 兩關生活理財與投資學習 | 月光市集教零用錢規劃；星星果園教分散投資與風險 | `tests/flow_smoke.gd` 進入兩關互動題 |
-| 解題後才能取得 KEY | 每關答錯可重試；答對才設定該關鑰匙 | 流程測試確認錯答不計分、正答發鑰匙 |
-| 每關顯示得分、結尾呈現進步 | HUD 顯示關卡分數與總分；結算頁顯示 0/2 至 2/2 學習目標 | 流程測試核對兩關分數、總分與結算狀態 |
-| Godot 專案可直接啟動 | `Run_Game.bat` 呼叫本機 Godot 4.7.2 | Godot 4.7.2 已啟動畫面並載入第一關；流程測試通過 |
-| 使用 Blender 製作 3D 主角 | `blender/dream_sprite.blend` 與 `dream_sprite.glb` | Blender 4.5.3 LTS 開啟場景成功，含 21 個場景物件 |
+## Web 版
 
-## 本機網頁版
+`web-export/` 是 Godot 4.7.2 Web Release 匯出。執行 `Export_Web.ps1` 可重新匯出，`Run_Web_Preview.ps1` 會透過本機 HTTP 伺服器預覽。不要直接以 `file://` 開啟 HTML。Web 範本位於 `.godot-web-runtime` 的專案範圍內。
 
-`web-export/` 是 Godot 4.7.2 產生的 Web Release。執行 `Run_Web_Preview.ps1` 可在 `http://127.0.0.1:8000/` 預覽；執行 `Export_Web.ps1` 可重新匯出（需本機保留 `.godot-web-runtime` 中的 Web 範本）。
+GitHub Pages：<https://feiemilia.github.io/game2/> ；原始碼與匯出檔：<https://github.com/feiemilia/game2>。網頁採全螢幕 Godot 畫布與深色載入頁，分數、KEY 和互動介面顯示於遊戲中。
 
-## GitHub Pages 部署
+## 設計紀錄
 
-Godot Web Release 輸出在 `web-export/`，並同步放在儲存庫根目錄，供目前的 GitHub Pages 分支來源直接載入；`.github/workflows/deploy-pages.yml` 也會發布 `web-export/` artifact。網站已上線：<https://feiemilia.github.io/game2/>。網頁版採全螢幕沉浸式 Godot 畫布，載入頁以深色背景、中央「微光理財屋」標題與底部進度條呼應[參考頁](https://victor28825252-debug.github.io/Game1/little-finance-nightmares/docs/)；關卡、分數、KEY 與操作提示由遊戲畫面呈現，並保留兩關理財挑戰。部署歷程可在 [Actions](https://github.com/feiemilia/game2/actions/workflows/deploy-pages.yml) 查看。
+核心選擇與視覺稿收錄在 `design/concept-tournament.md`、`design/visual-directions/`、`decision-log.md` 和 `project-state.yaml`。參考作品只提供氣氛方向；角色、道具與場景均為原創。
